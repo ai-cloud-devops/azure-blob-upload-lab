@@ -1,0 +1,55 @@
+* { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+body { max-width: 1160px; margin: 1.25rem auto; padding: 0 1.25rem; background: #f5f7fa; color: #1f2937; }
+.disclaimer {
+  background: #fef2f2;
+  border: 2px solid #dc2626;
+  color: #7f1d1d;
+  padding: 1rem 1.25rem;
+  border-radius: 10px;
+  margin-bottom: 1.25rem;
+}
+.disclaimer h2 { font-size: 1rem; margin: 0 0 0.5rem; color: #b91c1c; }
+.disclaimer ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 1.5rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+.card {
+  background: #fff;
+  padding: 1.35rem 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.card.inactive { opacity: 0.6; }
+h1 { font-size: 1.25rem; margin: 0 0 0.35rem; }
+.note { font-size: 0.85rem; color: #4b5563; margin: 0 0 0.85rem; }
+label { display: block; font-size: 0.9rem; font-weight: 600; margin: 0.7rem 0 0.25rem; }
+input[type="text"], input[type="password"], select, input[type="file"] {
+  width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem;
+}
+.row { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.9rem; }
+.row-tight { margin-top: 0.25rem; }
+button {
+  padding: 0.55rem 1rem; border: none; border-radius: 6px; font-size: 0.95rem;
+  cursor: pointer; background: #0078d4; color: #fff; font-weight: 600; white-space: nowrap;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.secondary { background: #e5e7eb; color: #111827; }
+.status { margin-top: 0.85rem; padding: 0.65rem 0.8rem; border-radius: 6px; font-size: 0.9rem; display: none; }
+.status.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+.status.err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.status.info { display: block; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+@media (max-width: 820px) {
+  .disclaimer ul, .grid { grid-template-columns: 1fr; }
+}

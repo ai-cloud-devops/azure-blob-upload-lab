@@ -3,6 +3,16 @@ const { BlobServiceClient, StorageSharedKeyCredential } = require('@azure/storag
 
 const ACCOUNT_REGEX = /^[a-z0-9]{3,24}$/;
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate',
+  'Pragma': 'no-cache',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer'
+};
+
+function jsonResponse(status, jsonBody) {
+  return { status, headers: NO_STORE_HEADERS, jsonBody };
+}
 
 app.http('upload', {
   methods: ['POST'],
@@ -17,16 +27,16 @@ app.http('upload', {
       const file = formData.get('file');
 
       if (!ACCOUNT_REGEX.test(accountName)) {
-        return { status: 400, jsonBody: { error: 'Invalid storage account name.' } };
+        return jsonResponse(400, { error: 'Invalid storage account name.' });
       }
       if (!accessKey || !containerName) {
-        return { status: 400, jsonBody: { error: 'Access key and container name are required.' } };
+        return jsonResponse(400, { error: 'Access key and container name are required.' });
       }
       if (!file || typeof file === 'string') {
-        return { status: 400, jsonBody: { error: 'No file selected.' } };
+        return jsonResponse(400, { error: 'No file selected.' });
       }
       if (file.size > MAX_BYTES) {
-        return { status: 413, jsonBody: { error: 'File exceeds the 5 MB lab limit.' } };
+        return jsonResponse(413, { error: 'File exceeds the 5 MB lab limit.' });
       }
 
       const credential = new StorageSharedKeyCredential(accountName, accessKey);
@@ -41,22 +51,16 @@ app.http('upload', {
         }
       });
 
-      return {
-        status: 200,
-        jsonBody: {
-          message: `Uploaded "${file.name}" to "${containerName}".`,
-          blobName: file.name,
-          size: file.size
-        }
-      };
+      return jsonResponse(200, {
+        message: `Uploaded "${file.name}" to "${containerName}".`,
+        blobName: file.name,
+        size: file.size
+      });
     } catch (err) {
       const status = err.statusCode === 403 ? 403 : 400;
-      return {
-        status,
-        jsonBody: {
-          error: err.code || err.message || 'Upload failed.'
-        }
-      };
+      return jsonResponse(status, {
+        error: err.code || err.message || 'Upload failed.'
+      });
     }
   }
 });

@@ -2,6 +2,16 @@ const { app } = require('@azure/functions');
 const { BlobServiceClient, StorageSharedKeyCredential } = require('@azure/storage-blob');
 
 const ACCOUNT_REGEX = /^[a-z0-9]{3,24}$/;
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate',
+  'Pragma': 'no-cache',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer'
+};
+
+function jsonResponse(status, jsonBody) {
+  return { status, headers: NO_STORE_HEADERS, jsonBody };
+}
 
 app.http('containers', {
   methods: ['POST'],
@@ -14,10 +24,10 @@ app.http('containers', {
       const accessKey = (body.accessKey || '').trim();
 
       if (!ACCOUNT_REGEX.test(accountName)) {
-        return { status: 400, jsonBody: { error: 'Invalid storage account name (3-24 lowercase letters/numbers).' } };
+        return jsonResponse(400, { error: 'Invalid storage account name (3-24 lowercase letters/numbers).' });
       }
       if (!accessKey) {
-        return { status: 400, jsonBody: { error: 'Access key is required.' } };
+        return jsonResponse(400, { error: 'Access key is required.' });
       }
 
       const credential = new StorageSharedKeyCredential(accountName, accessKey);
@@ -28,15 +38,12 @@ app.http('containers', {
         containers.push(container.name);
       }
 
-      return { status: 200, jsonBody: { containers } };
+      return jsonResponse(200, { containers });
     } catch (err) {
       const status = err.statusCode === 403 ? 403 : 400;
-      return {
-        status,
-        jsonBody: {
-          error: err.code || err.message || 'Failed to connect to storage account.'
-        }
-      };
+      return jsonResponse(status, {
+        error: err.code || err.message || 'Failed to connect to storage account.'
+      });
     }
   }
 });
