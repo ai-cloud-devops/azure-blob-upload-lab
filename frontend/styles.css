@@ -15,8 +15,8 @@ body { max-width: 1160px; margin: 1.25rem auto; padding: 0 1.25rem; background: 
   font-size: 0.86rem;
   line-height: 1.4;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.35rem 1.5rem;
+  grid-template-columns: 1fr;
+  gap: 0.25rem;
 }
 .grid {
   display: grid;
@@ -51,5 +51,5 @@ button.secondary { background: #e5e7eb; color: #111827; }
 .status.info { display: block; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
 
 @media (max-width: 820px) {
-  .disclaimer ul, .grid { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr; }
 }
