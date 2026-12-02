@@ -8,6 +8,39 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { max-width: 620px; margin: 2rem auto; padding: 0 1rem; background: #f5f7fa; color: #1f2937; }
     .card { background: #fff; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 1rem; }
+    .disclaimer {
+      background: #fef2f2;
+      border: 2px solid #dc2626;
+      color: #7f1d1d;
+      padding: 1.25rem 1.5rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+    .disclaimer h2 { font-size: 1.05rem; margin: 0 0 0.6rem; color: #b91c1c; }
+    .disclaimer ul { margin: 0 0 0.9rem; padding-left: 1.2rem; font-size: 0.88rem; line-height: 1.45; }
+    .disclaimer li { margin-bottom: 0.35rem; }
+    .consent-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #991b1b;
+      cursor: pointer;
+      padding-top: 0.65rem;
+      border-top: 1px solid #fecaca;
+      margin: 0;
+    }
+    .consent-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #dc2626;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    fieldset { border: none; padding: 0; margin: 0; transition: opacity 0.2s ease; }
+    fieldset:disabled { opacity: 0.5; }
     h1 { font-size: 1.35rem; margin: 0 0 0.5rem; }
     .note { font-size: 0.85rem; color: #4b5563; margin-bottom: 1rem; }
     label { display: block; font-size: 0.9rem; font-weight: 600; margin: 0.75rem 0 0.25rem; }
@@ -29,43 +62,62 @@
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Azure Storage — Access Key Lab</h1>
-    <p class="note">Keys are sent per request to a stateless proxy and never stored. Max file size: 5 MB.</p>
-
-    <label for="accountName">Storage Account Name</label>
-    <input id="accountName" type="text" placeholder="e.g., mystorageacct123" autocomplete="off" />
-
-    <label for="accessKey">Access Key (Key1 or Key2 — not Connection String)</label>
-    <input id="accessKey" type="password" placeholder="Paste base64 access key" autocomplete="off" />
-
-    <div class="row">
-      <button id="connectBtn">Connect & List Containers</button>
-      <button id="toggleKeyBtn" class="secondary" type="button">Show Key</button>
-      <button id="clearBtn" class="secondary" type="button">Clear</button>
-    </div>
-
-    <div id="connectStatus" class="status"></div>
+  <div class="disclaimer" role="alert">
+    <h2>Disclaimer — Lab & Testing Use Only</h2>
+    <ul>
+      <li><strong>Nothing is stored:</strong> We do not store, log, or retain your Storage Account name, Access Key, Connection String, or uploaded files.</li>
+      <li><strong>Not for production:</strong> This site is strictly for training and test labs. Never use production storage accounts or sensitive data.</li>
+      <li><strong>Rotate your key:</strong> Always regenerate (rotate) your Access Key in the Azure Portal immediately after finishing this lab.</li>
+      <li><strong>No liability:</strong> You use this tool at your own risk. We are not responsible for any leaked keys, misuse, or unauthorized access to your Azure account.</li>
+    </ul>
+    <label class="consent-label" for="disclaimerCheck">
+      <input id="disclaimerCheck" type="checkbox" />
+      <span>I understand and accept this disclaimer, I am using a non-production lab account, and I will rotate my Access Key after the lab.</span>
+    </label>
   </div>
 
-  <div id="workspace" class="card hidden">
-    <label for="containerSelect">Containers</label>
-    <div class="row" style="margin-top: 0.25rem;">
-      <select id="containerSelect"></select>
-      <button id="refreshBtn" class="secondary" type="button">Refresh</button>
+  <fieldset id="labFieldset" disabled>
+    <div class="card">
+      <h1>Azure Storage — Access Key Lab</h1>
+      <p class="note">Keys are sent per request to a stateless proxy and never stored. Max file size: 5 MB.</p>
+
+      <label for="accountName">Storage Account Name</label>
+      <input id="accountName" type="text" placeholder="e.g., mystorageacct123" autocomplete="off" />
+
+      <label for="accessKey">Access Key (Key1 or Key2 — not Connection String)</label>
+      <input id="accessKey" type="password" placeholder="Paste base64 access key" autocomplete="off" />
+
+      <div class="row">
+        <button id="connectBtn">Connect & List Containers</button>
+        <button id="toggleKeyBtn" class="secondary" type="button">Show Key</button>
+        <button id="clearBtn" class="secondary" type="button">Clear</button>
+      </div>
+
+      <div id="connectStatus" class="status"></div>
     </div>
 
-    <label for="fileInput">Select File to Upload (max 5 MB)</label>
-    <input id="fileInput" type="file" />
+    <div id="workspace" class="card hidden">
+      <label for="containerSelect">Containers</label>
+      <div class="row" style="margin-top: 0.25rem;">
+        <select id="containerSelect"></select>
+        <button id="refreshBtn" class="secondary" type="button">Refresh</button>
+      </div>
 
-    <div class="row">
-      <button id="uploadBtn" type="button">Upload Blob</button>
+      <label for="fileInput">Select File to Upload (max 5 MB)</label>
+      <input id="fileInput" type="file" />
+
+      <div class="row">
+        <button id="uploadBtn" type="button">Upload Blob</button>
+      </div>
+
+      <div id="uploadStatus" class="status"></div>
     </div>
-
-    <div id="uploadStatus" class="status"></div>
-  </div>
+  </fieldset>
 
   <script>
+    const disclaimerCheck = document.getElementById('disclaimerCheck');
+    const labFieldset = document.getElementById('labFieldset');
+
     const accountInput = document.getElementById('accountName');
     const keyInput = document.getElementById('accessKey');
     const connectBtn = document.getElementById('connectBtn');
@@ -81,6 +133,10 @@
     const uploadStatus = document.getElementById('uploadStatus');
 
     const MAX_BYTES = 5 * 1024 * 1024;
+
+    disclaimerCheck.addEventListener('change', () => {
+      labFieldset.disabled = !disclaimerCheck.checked;
+    });
 
     function setStatus(el, type, msg) {
       el.className = `status ${type}`;
@@ -104,6 +160,8 @@
     });
 
     async function loadContainers() {
+      if (!disclaimerCheck.checked) return;
+
       const accountName = accountInput.value.trim();
       const accessKey = keyInput.value.trim();
       if (!accountName || !accessKey) {
@@ -162,6 +220,8 @@
     refreshBtn.addEventListener('click', loadContainers);
 
     uploadBtn.addEventListener('click', async () => {
+      if (!disclaimerCheck.checked) return;
+
       const file = fileInput.files[0];
       const containerName = containerSelect.value;
 
