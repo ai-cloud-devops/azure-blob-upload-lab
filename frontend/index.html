@@ -3,62 +3,174 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Azure Storage Access Key Lab</title>
+  <title>Multi-Cloud Storage Lab</title>
   <link rel="stylesheet" href="styles.css" />
   <script src="app.js" defer></script>
 </head>
 <body>
-  <div class="disclaimer" role="alert">
+  <header class="cloud-bar" aria-label="Cloud providers">
+    <button class="cloud-tab active" type="button">Azure</button>
+    <button class="cloud-tab" type="button" disabled>
+      <span>AWS</span>
+      <span class="badge">Coming soon</span>
+    </button>
+    <button class="cloud-tab" type="button" disabled>
+      <span>GCP</span>
+      <span class="badge">Coming soon</span>
+    </button>
+  </header>
+
+  <div class="app-shell">
+    <nav class="sidebar card" aria-label="Azure services">
+      <div class="sidebar-title">Azure Services</div>
+      <button id="navBlobBtn" class="nav-item active" type="button" data-service="blob">Blob Storage</button>
+      <button id="navTableBtn" class="nav-item" type="button" data-service="table">Table Storage</button>
+      <button class="nav-item" type="button" disabled>
+        <span>File Share</span>
+        <span class="badge">Coming soon</span>
+      </button>
+      <button class="nav-item" type="button" disabled>
+        <span>Queue Storage</span>
+        <span class="badge">Coming soon</span>
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <section class="card">
+        <h1>1. Connect to Storage Account</h1>
+        <p class="note">Keys stay in page memory only and are sent per request to a stateless proxy without logging or storing.</p>
+
+        <div class="conn-grid">
+          <div class="field">
+            <label for="accountName">Storage Account Name</label>
+            <input id="accountName" type="text" placeholder="e.g., mystorageacct123" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="accessKey">Access Key (Key1 or Key2 — not Connection String)</label>
+            <input id="accessKey" type="password" placeholder="Paste base64 access key" autocomplete="new-password" spellcheck="false" />
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="connectBtn" type="button">Connect</button>
+          <button id="toggleKeyBtn" class="secondary" type="button">Show Key</button>
+          <button id="clearBtn" class="secondary" type="button">Clear</button>
+        </div>
+
+        <div id="connectStatus" class="status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="blobPanel" class="card workspace inactive">
+        <h2>2. Blob Storage — Upload Blob</h2>
+        <p class="note">Connect above first. Max file size: 1 MB. Verify uploaded blobs in the Azure Portal (Storage browser &rarr; Blob containers).</p>
+
+        <label for="containerSelect">Containers</label>
+        <div class="row row-tight">
+          <select id="containerSelect" disabled>
+            <option value="">-- Connect first --</option>
+          </select>
+          <button id="refreshBlobBtn" class="secondary" type="button" disabled>Refresh</button>
+        </div>
+
+        <label for="fileInput">Select File to Upload (max 1 MB)</label>
+        <input id="fileInput" type="file" disabled />
+
+        <div class="row">
+          <button id="uploadBtn" type="button" disabled>Upload Blob</button>
+        </div>
+
+        <div id="uploadStatus" class="status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="tablePanel" class="card workspace inactive hidden">
+        <h2>2. Table Storage — Write / Upsert Entities</h2>
+        <p class="note">Connect above first. Write-only lab: verify written entities in the Azure Portal (Storage browser &rarr; Tables).</p>
+
+        <label for="tableSelect">Tables</label>
+        <div class="row row-tight">
+          <select id="tableSelect" disabled>
+            <option value="">-- Connect first --</option>
+          </select>
+          <button id="refreshTableBtn" class="secondary" type="button" disabled>Refresh</button>
+        </div>
+
+        <div class="subtabs" role="tablist" aria-label="Table write input mode">
+          <button id="tabFormBtn" class="subtab active" type="button" role="tab" aria-selected="true">Simple Form</button>
+          <button id="tabBulkBtn" class="subtab" type="button" role="tab" aria-selected="false">JSON / CSV</button>
+        </div>
+
+        <div id="tableFormTab" class="tab-pane">
+          <div class="key-mode-row">
+            <div class="field">
+              <label for="pkInput">PartitionKey</label>
+              <input id="pkInput" type="text" placeholder="e.g., lab01" disabled />
+            </div>
+            <div class="field">
+              <label for="rkInput">RowKey</label>
+              <input id="rkInput" type="text" placeholder="e.g., item-001" disabled />
+            </div>
+            <div class="field">
+              <label for="formModeSelect">Upsert Mode</label>
+              <select id="formModeSelect" disabled>
+                <option value="Merge" selected>Merge</option>
+                <option value="Replace">Replace</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="prop-header">
+            <span class="prop-title">Custom Properties</span>
+            <button id="addPropBtn" class="secondary btn-sm" type="button" disabled>+ Add Property</button>
+          </div>
+          <div id="propRows" class="prop-rows"></div>
+
+          <div class="row">
+            <button id="upsertEntityBtn" type="button" disabled>Write / Upsert Entity</button>
+          </div>
+
+          <div id="tableFormStatus" class="status" role="status" aria-live="polite"></div>
+        </div>
+
+        <div id="tableBulkTab" class="tab-pane hidden">
+          <div class="bulk-controls">
+            <div class="seg-group" role="group" aria-label="Bulk input format">
+              <button id="fmtJsonBtn" class="seg-btn active" type="button" disabled>JSON</button>
+              <button id="fmtCsvBtn" class="seg-btn" type="button" disabled>CSV</button>
+            </div>
+            <div class="bulk-actions">
+              <button id="loadSampleBtn" class="secondary btn-sm" type="button" disabled>Load Sample</button>
+              <label class="inline-label" for="bulkModeSelect">Upsert Mode</label>
+              <select id="bulkModeSelect" class="mode-compact" disabled>
+                <option value="Merge" selected>Merge</option>
+                <option value="Replace">Replace</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="bulkFileInput">Choose .json / .csv file (max 256 KB, up to 50 rows)</label>
+          <input id="bulkFileInput" type="file" accept=".json,.csv,application/json,text/csv" disabled />
+
+          <label for="bulkTextarea">Paste or edit JSON / CSV data (max 50 rows, 256 KB)</label>
+          <textarea id="bulkTextarea" rows="7" spellcheck="false" placeholder="Paste JSON entity array or CSV with PartitionKey,RowKey headers..." disabled></textarea>
+
+          <div class="row">
+            <button id="bulkUpsertBtn" type="button" disabled>Upload / Upsert Rows</button>
+          </div>
+
+          <div id="tableBulkStatus" class="status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="disclaimer" role="alert">
     <h2>Disclaimer — Lab &amp; Testing Use Only</h2>
     <ul>
-      <li>We do not store, log, or retain your Storage Account name, Access Key, Connection String, or uploaded files.</li>
+      <li>We do not store, log, or retain your Storage Account name, Access Key, Connection String, or uploaded files or data.</li>
       <li>This site is strictly for training and test labs. Never use production storage accounts or sensitive data.</li>
       <li>Always regenerate (rotate) your Access Key in the Azure Portal immediately after finishing this lab.</li>
       <li>You use this tool at your own risk. We are not responsible for any leaked keys, misuse, or unauthorized access to your Azure account.</li>
     </ul>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <h1>1. Connect to Storage Account</h1>
-      <p class="note">Keys are sent per request to a stateless proxy and never stored.</p>
-
-      <label for="accountName">Storage Account Name</label>
-      <input id="accountName" type="text" placeholder="e.g., mystorageacct123" autocomplete="off" />
-
-      <label for="accessKey">Access Key (Key1 or Key2 — not Connection String)</label>
-      <input id="accessKey" type="password" placeholder="Paste base64 access key" autocomplete="new-password" spellcheck="false" />
-
-      <div class="row">
-        <button id="connectBtn">Connect &amp; List Containers</button>
-        <button id="toggleKeyBtn" class="secondary" type="button">Show Key</button>
-        <button id="clearBtn" class="secondary" type="button">Clear</button>
-      </div>
-
-      <div id="connectStatus" class="status"></div>
-    </div>
-
-    <div id="workspace" class="card inactive">
-      <h1>2. Containers &amp; Upload Blob</h1>
-      <p class="note">Connect on the left first. Max file size: 1 MB.</p>
-
-      <label for="containerSelect">Containers</label>
-      <div class="row row-tight">
-        <select id="containerSelect" disabled>
-          <option value="">-- Connect first --</option>
-        </select>
-        <button id="refreshBtn" class="secondary" type="button" disabled>Refresh</button>
-      </div>
-
-      <label for="fileInput">Select File to Upload (max 1 MB)</label>
-      <input id="fileInput" type="file" disabled />
-
-      <div class="row">
-        <button id="uploadBtn" type="button" disabled>Upload Blob</button>
-      </div>
-
-      <div id="uploadStatus" class="status"></div>
-    </div>
-  </div>
+  </footer>
 </body>
 </html>
