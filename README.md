@@ -1,6 +1,6 @@
 # Azure Storage Access Key Lab
 
-Stateless Azure Static Web Apps lab (Frontend + Managed Azure Functions) that lets students connect to their Azure Storage Account using an Access Key, list/refresh containers, and upload blobs (up to 5 MB) without CORS setup or storing credentials.
+Stateless Azure Static Web Apps lab (Frontend + Managed Azure Functions) that lets students connect to their Azure Storage Account using an Access Key, list/refresh containers, and upload blobs (up to 1 MB) without CORS setup or storing credentials.
 
 ## Deploy on Azure Static Web Apps (Free)
 

@@ -12,7 +12,7 @@ const fileInput = document.getElementById('fileInput');
 const uploadBtn = document.getElementById('uploadBtn');
 const uploadStatus = document.getElementById('uploadStatus');
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 1 * 1024 * 1024;
 let isConnected = false;
 
 function setStatus(el, type, msg) {
@@ -127,7 +127,7 @@ uploadBtn.addEventListener('click', async () => {
     return;
   }
   if (file.size > MAX_BYTES) {
-    setStatus(uploadStatus, 'err', 'File is larger than 5 MB.');
+    setStatus(uploadStatus, 'err', 'File is larger than 1 MB.');
     return;
   }
 

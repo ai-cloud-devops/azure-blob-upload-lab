@@ -2,7 +2,7 @@ const { app } = require('@azure/functions');
 const { BlobServiceClient, StorageSharedKeyCredential } = require('@azure/storage-blob');
 
 const ACCOUNT_REGEX = /^[a-z0-9]{3,24}$/;
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_BYTES = 1 * 1024 * 1024; // 1 MB
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate',
   'Pragma': 'no-cache',
@@ -36,7 +36,7 @@ app.http('upload', {
         return jsonResponse(400, { error: 'No file selected.' });
       }
       if (file.size > MAX_BYTES) {
-        return jsonResponse(413, { error: 'File exceeds the 5 MB lab limit.' });
+        return jsonResponse(413, { error: 'File exceeds the 1 MB lab limit.' });
       }
 
       const credential = new StorageSharedKeyCredential(accountName, accessKey);
